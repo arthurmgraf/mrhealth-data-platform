@@ -5,7 +5,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![GCP Cost](https://img.shields.io/badge/GCP%20cost-%240.00%2Fmo-brightgreen)
 
-Enterprise-grade data warehouse on GCP Free Tier ($0/month). Event-driven ingestion, Medallion architecture (Bronze/Silver/Gold), Kimball Star Schema, Apache Airflow orchestration, full observability stack.
+Personal portfolio project on synthetic data: a data warehouse on GCP Free Tier ($0/month). Event-driven ingestion, Medallion architecture (Bronze/Silver/Gold), Kimball Star Schema, Apache Airflow orchestration, full observability stack.
 
 Built for a 50-unit restaurant chain processing ~100 CSVs/day.
 
