@@ -468,7 +468,7 @@ class SupersetVerifier:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify Superset Upgrade")
     parser.add_argument(
-        "--url", type=str, default="http://15.235.61.251:30188", help="Superset base URL"
+        "--url", type=str, default="http://localhost:30188", help="Superset base URL"
     )
     parser.add_argument("--username", type=str, default="admin", help="Superset username")
     parser.add_argument("--password", type=str, help="Superset password")

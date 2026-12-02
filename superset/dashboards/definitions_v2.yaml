@@ -6,7 +6,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 
 superset:
-  base_url: "http://15.235.61.251:30188"
+  base_url: "http://localhost:30188"
   username: "admin"
   password_env: "SUPERSET_PASSWORD"
   database_name: "BigQuery MR Health"

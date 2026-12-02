@@ -314,7 +314,7 @@ with sshtunnel.SSHTunnelForwarder(
 #### K3s Single-Node Cluster
 
 **Node Specs:**
-- Server: arthur@15.235.61.251
+- Server: single-node VPS (decommissioned; run it locally on K3s)
 - CPU: 4 cores
 - RAM: 8 GB
 - Storage: 50 GB SSD (local-path provisioner)

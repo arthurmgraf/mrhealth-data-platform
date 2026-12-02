@@ -16,7 +16,7 @@ The MR. HEALTH Data Platform uses Apache Superset for data visualization and bus
 - Custom CSS theme (mrhealth-green.css with #28a745)
 
 **Access:**
-- Production: `http://15.235.61.251:30188`
+- Production: `http://localhost:30188`
 - Anonymous access enabled (Viewer role) for portfolio viewing
 
 ---
@@ -87,7 +87,7 @@ python scripts/setup_superset_dashboards_v2.py
 - State (filter_select)
 - Order status (filter_select)
 
-**URL:** `http://15.235.61.251:30188/superset/dashboard/executive-overview/`
+**URL:** `http://localhost:30188/superset/dashboard/executive-overview/`
 
 ---
 
@@ -106,7 +106,7 @@ python scripts/setup_superset_dashboards_v2.py
 - Unit name (filter_select)
 - State (filter_select)
 
-**URL:** `http://15.235.61.251:30188/superset/dashboard/unit-performance/`
+**URL:** `http://localhost:30188/superset/dashboard/unit-performance/`
 
 ---
 
@@ -123,7 +123,7 @@ python scripts/setup_superset_dashboards_v2.py
 - Date range (filter_time)
 - Product name (filter_select)
 
-**URL:** `http://15.235.61.251:30188/superset/dashboard/product-analytics/`
+**URL:** `http://localhost:30188/superset/dashboard/product-analytics/`
 
 ---
 
@@ -143,7 +143,7 @@ python scripts/setup_superset_dashboards_v2.py
 - Status (filter_select)
 - Order type (filter_select)
 
-**URL:** `http://15.235.61.251:30188/superset/dashboard/order-detail/`
+**URL:** `http://localhost:30188/superset/dashboard/order-detail/`
 
 ---
 
