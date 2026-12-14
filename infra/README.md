@@ -44,7 +44,7 @@ infra/
 |--------|--------------|-------|---------|
 | **bigquery** | Datasets | 4 | bronze, silver, gold, monitoring |
 | **bigquery** | Bronze Tables | 6 | orders, order_items, products, units, states, countries |
-| **bigquery** | Monitoring Tables | 3 | data_quality_log, pipeline_metrics, free_tier_usage |
+| **bigquery** | Monitoring Tables | 4 | data_quality_log, pipeline_metrics, free_tier_usage, quality_triage |
 | **gcs** | Buckets | 1 | mrhealth-datalake-485810 |
 | **cloud-functions** | Functions (2nd Gen) | 3 | csv-processor, data-generator, pg-reference-extractor |
 | **cloud-scheduler** | Jobs | 3 | pg-extraction, data-generator, daily-transform |

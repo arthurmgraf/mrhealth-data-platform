@@ -84,7 +84,7 @@ PostgreSQL (K3s)  ──SSH Tunnel──>  Cloud Function  ──CSV──>  GCS
 | **Bronze** | `mrhealth_bronze` | 6 (orders, order_items, products, units, states, countries) | Schema-enforced raw data with ingestion metadata |
 | **Silver** | `mrhealth_silver` | 6 (orders, order_items, products, units, states, countries) | Cleaned, deduplicated, type-normalized, date-enriched |
 | **Gold** | `mrhealth_gold` | 9 (4 dims + 2 facts + 3 aggs) | Kimball Star Schema for analytics |
-| **Monitoring** | `mrhealth_monitoring` | 3 (quality_log, pipeline_metrics, free_tier_usage) | Automated quality tracking |
+| **Monitoring** | `mrhealth_monitoring` | 4 (quality_log, pipeline_metrics, free_tier_usage, quality_triage) | Automated quality tracking |
 
 ### Star Schema (Gold)
 
@@ -116,7 +116,7 @@ PostgreSQL (K3s)  ──SSH Tunnel──>  Cloud Function  ──CSV──>  GCS
 | DAG | Schedule | Tasks | Purpose |
 |---|---|---|---|
 | `mrhealth_daily_pipeline` | `0 2 * * *` | 10 | Full Medallion: sense files → Silver → Gold dims/facts → Aggs → Quality |
-| `mrhealth_data_quality` | `0 3 * * *` | 8 | 6 parallel quality checks + save results + alert |
+| `mrhealth_data_quality` | `0 3 * * *` | 9 | 6 parallel quality checks + save results + AI triage + alert |
 | `mrhealth_data_retention` | `0 4 * * 0` | 5 | Archive Bronze > 90d, cleanup GCS > 60d, Free Tier usage |
 | `mrhealth_reference_refresh` | `0 1 * * *` | 3 | Trigger PostgreSQL → GCS extraction |
 | `mrhealth_backfill_monitor` | `0 6 * * 1` | 3 | Detect missing dates, trigger regeneration |
@@ -127,6 +127,10 @@ PostgreSQL (K3s)  ──SSH Tunnel──>  Cloud Function  ──CSV──>  GCS
 - **`GCSObjectsWithPrefixExistenceSensor`**: Soft-fail sensor for CSV detection
 - **`DataQualityChecker`**: 6-check framework (freshness, completeness, accuracy, uniqueness, referential, volume)
 - **Alert callbacks**: SLA miss, task failure, quality failure → BigQuery metrics
+
+### AI-assisted quality triage
+
+After the 6 checks run, the `triage_failures` task turns the results into a short plain-language summary (severity, headline, likely causes, next steps) and stores it in `mrhealth_monitoring.quality_triage`. The summary comes from Gemini (`gemini-2.0-flash`, via the REST API, no SDK) only when `GEMINI_API_KEY` is set; otherwise, or on any API error, a deterministic rule-based summary is used, so the DAG never depends on the LLM. Token counts are stored per run for cost tracking. The output is advisory and never changes data. See [ADR-010](docs/adr/010-llm-quality-triage.md).
 
 ---
 
@@ -183,6 +187,7 @@ mrhealth-data-platform/
 │   ├── config/loader.py             # Centralized config loader
 │   ├── operators/bigquery_quality.py # Custom quality check operator
 │   ├── quality/checks.py           # 6-check data quality framework
+│   ├── ai/triage.py                 # LLM-assisted quality triage (Gemini, rule fallback)
 │   └── sensors/                     # Custom sensors
 ├── scripts/                         # Operational scripts (run locally)
 │   ├── utils/                       # Shared utilities (DRY)
@@ -199,7 +204,7 @@ mrhealth-data-platform/
 │   ├── bronze/                      # 1 DDL (6 tables)
 │   ├── silver/                      # 3 transforms
 │   ├── gold/                        # 9 (4 dims + 2 facts + 3 aggs)
-│   └── monitoring/                  # 3 monitoring tables
+│   └── monitoring/                  # 4 monitoring tables
 ├── k8s/                             # Kubernetes manifests
 │   ├── airflow/                     # Webserver, scheduler, configmap
 │   ├── grafana/                     # Dashboards, datasources, deployment
@@ -218,7 +223,7 @@ mrhealth-data-platform/
 │   ├── SETUP_GUIDE.md               # Step-by-step replication guide
 │   ├── SUPERSET_SETUP.md            # Superset dashboard configuration
 │   ├── RUNBOOKS.md                  # Operational runbooks
-│   └── adr/                         # 8 Architecture Decision Records
+│   └── adr/                         # 10 Architecture Decision Records
 ├── diagrams/                        # Architecture diagrams (Excalidraw)
 ├── superset/                        # Superset Dockerfile (4.0.2)
 ├── airflow/                         # Airflow Dockerfile (2.8-python3.11)
@@ -334,7 +339,7 @@ pytest tests/ -v --cov=scripts --cov=cloud_functions --cov=plugins --cov-report=
 | [Data Catalog](docs/DATA_CATALOG.md) | Table schemas, lineage, refresh schedules |
 | [Dashboard Guide](docs/SUPERSET_SETUP.md) | Apache Superset dashboard configuration |
 | [Roadmap](ROADMAP.md) | Staff engineer readiness assessment |
-| [ADRs](docs/adr/) | 8 Architecture Decision Records |
+| [ADRs](docs/adr/) | 10 Architecture Decision Records |
 | [Runbooks](docs/RUNBOOKS.md) | Operational runbooks |
 
 ---

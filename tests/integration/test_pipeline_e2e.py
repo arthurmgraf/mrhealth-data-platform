@@ -179,6 +179,7 @@ class TestSQLFileIntegrity:
             "01_create_data_quality_log.sql",
             "02_create_pipeline_metrics.sql",
             "03_create_free_tier_usage.sql",
+            "04_create_quality_triage.sql",
         ]
         for f in expected:
             assert (sql_dir / f).exists(), f"Missing Monitoring SQL: {f}"

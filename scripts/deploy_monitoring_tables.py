@@ -1,7 +1,7 @@
 """
 Deploy Monitoring Tables
 =========================
-Creates the 3 monitoring tables in BigQuery dataset mrhealth_monitoring.
+Creates the 4 monitoring tables in BigQuery dataset mrhealth_monitoring.
 Reads SQL files from sql/monitoring/ and executes them.
 
 Usage:

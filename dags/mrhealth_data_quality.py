@@ -3,13 +3,16 @@ MR. Health Data Quality DAG
 ============================
 
 Executes 6 automated quality checks across all Medallion layers.
-Results are saved to mrhealth_monitoring.data_quality_log.
+Results are saved to mrhealth_monitoring.data_quality_log and a plain-language
+triage of the run (Gemini when GEMINI_API_KEY is set, rules otherwise) goes to
+mrhealth_monitoring.quality_triage.
 
 Schedule: Daily at 03:00 BRT (after daily_pipeline completes at 02:00)
 Tasks:
     1-6. check_* (parallel) - 6 independent quality checks
     7. save_results          - Persist results to BigQuery
-    8. alert_on_failures     - Alert if any check failed
+    8. triage_failures       - Plain-language summary (Gemini or rules) to quality_triage
+    9. alert_on_failures     - Alert if any check failed
 
 Author: Arthur Graf
 Date: February 2026
@@ -18,7 +21,8 @@ Date: February 2026
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+from dataclasses import asdict
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from mrhealth.callbacks.alerts import on_task_failure
@@ -32,6 +36,7 @@ logger = logging.getLogger(__name__)
 DAG_ID = "mrhealth_data_quality"
 SCHEDULE = "0 3 * * *"
 TAGS = ["mrhealth", "quality", "monitoring"]
+TRIAGE_TABLE = "quality_triage"
 
 CHECK_NAMES = [
     "freshness",
@@ -88,6 +93,41 @@ def save_all_results(**context: Any) -> None:
     checker.run_all_checks()
     saved = checker.save_results(dag_run_id=dag_run_id)
     logger.info("Saved %d quality check results to BigQuery.", saved)
+
+
+def triage_failures(**context: Any) -> None:
+    """Summarize the quality run in plain language and store it in BigQuery.
+
+    Advisory only: the summary never changes data. Uses Gemini when
+    GEMINI_API_KEY is set, otherwise the deterministic rule-based fallback.
+    """
+    from mrhealth.ai.triage import summarize_quality_run
+    from mrhealth.quality.checks import DataQualityChecker
+
+    project_id = get_project_id()
+    ds = context["ds"]
+    dag_run_id = context["run_id"]
+
+    checker = DataQualityChecker(
+        project_id=project_id,
+        execution_date=datetime.strptime(ds, "%Y-%m-%d").date(),
+    )
+    results = [asdict(r) for r in checker.run_all_checks()]
+    summary = summarize_quality_run(results, execution_date=ds)
+    logger.info(
+        "[TRIAGE %s] %s (source=%s)", summary.severity.upper(), summary.headline, summary.source
+    )
+
+    row = {
+        "execution_date": ds,
+        "dag_run_id": dag_run_id,
+        **summary.to_dict(),
+        "created_at": datetime.now(UTC).isoformat(),
+    }
+    table_id = f"{project_id}.{DataQualityChecker.MONITORING_DATASET}.{TRIAGE_TABLE}"
+    errors = checker.client.insert_rows_json(table_id, [row])
+    if errors:
+        logger.error("Failed to save quality triage: %s", errors)
 
 
 def alert_on_failures(**context: Any) -> None:
@@ -151,10 +191,16 @@ with DAG(
         python_callable=save_all_results,
     )
 
+    triage = PythonOperator(
+        task_id="triage_failures",
+        python_callable=triage_failures,
+        trigger_rule="all_done",
+    )
+
     alert = PythonOperator(
         task_id="alert_on_failures",
         python_callable=alert_on_failures,
         trigger_rule="all_done",
     )
 
-    check_tasks >> save >> alert
+    check_tasks >> save >> triage >> alert
