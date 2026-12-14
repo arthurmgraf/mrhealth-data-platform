@@ -100,6 +100,7 @@ Kimball Star Schema optimized for analytics.
 | `data_quality_log` | Results from 6 automated quality checks | 1 row per check per DAG run |
 | `pipeline_metrics` | SLA miss, task failure, quality failure events | 1 row per metric event |
 | `free_tier_usage` | GCP Free Tier consumption tracking | 1 row per check |
+| `quality_triage` | Plain-language triage of each quality run (Gemini or rules), with token counts | 1 row per DAG run |
 
 ---
 

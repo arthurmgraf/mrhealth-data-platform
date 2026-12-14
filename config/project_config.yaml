@@ -83,6 +83,7 @@ monitoring:
     quality_log: data_quality_log
     pipeline_metrics: pipeline_metrics
     free_tier_usage: free_tier_usage
+    quality_triage: quality_triage
 
 retention:
   bronze_max_days: 90
