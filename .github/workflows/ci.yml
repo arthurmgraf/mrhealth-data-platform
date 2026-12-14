@@ -33,8 +33,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: "pip"
 
-      - run: pip install ruff
-
+      - run: pip install ruff==0.8.6  # same version as requirements.txt and pre-commit
       - name: Ruff lint check
         run: ruff check .
 
