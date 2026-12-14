@@ -191,9 +191,9 @@ class TestSecretsYaml:
         manifest = (project_root / "k8s" / "secrets.yaml").read_text()
         secrets = yaml.safe_load(manifest)
         for key, value in secrets["stringData"].items():
-            assert "REPLACE_WITH" in value or "REPLACE" in value, (
-                f"Secret '{key}' may contain a real password (expected placeholder)"
-            )
+            assert (
+                "REPLACE_WITH" in value or "REPLACE" in value
+            ), f"Secret '{key}' may contain a real password (expected placeholder)"
 
 
 class TestDependencyPinning:

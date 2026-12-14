@@ -31,6 +31,10 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from google.cloud import bigquery
+from mrhealth.callbacks.alerts import on_sla_miss, on_task_failure
+
+from airflow import DAG
 from airflow.operators.python import PythonOperator
 from airflow.providers.google.cloud.operators.bigquery import (
     BigQueryCheckOperator,
@@ -38,10 +42,6 @@ from airflow.providers.google.cloud.operators.bigquery import (
 from airflow.providers.google.cloud.sensors.gcs import (
     GCSObjectsWithPrefixExistenceSensor,
 )
-from google.cloud import bigquery
-from mrhealth.callbacks.alerts import on_sla_miss, on_task_failure
-
-from airflow import DAG
 
 logger = logging.getLogger(__name__)
 

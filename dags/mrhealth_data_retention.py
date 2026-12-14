@@ -25,12 +25,12 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from airflow.operators.python import PythonOperator
 from google.cloud import bigquery, storage
 from mrhealth.callbacks.alerts import on_task_failure
 from mrhealth.config.loader import get_project_id, load_config
 
 from airflow import DAG
+from airflow.operators.python import PythonOperator
 
 logger = logging.getLogger(__name__)
 

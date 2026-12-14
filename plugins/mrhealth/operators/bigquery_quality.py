@@ -14,8 +14,9 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from airflow.models import BaseOperator
 from google.cloud import bigquery
+
+from airflow.models import BaseOperator
 
 logger = logging.getLogger(__name__)
 

@@ -23,13 +23,13 @@ import logging
 from datetime import datetime, timedelta
 from typing import Any
 
-from airflow.operators.python import PythonOperator
-from airflow.providers.google.cloud.sensors.gcs import GCSObjectsWithPrefixExistenceSensor
 from google.cloud import bigquery
 from mrhealth.callbacks.alerts import on_task_failure
 from mrhealth.config.loader import get_project_id, load_config
 
 from airflow import DAG
+from airflow.operators.python import PythonOperator
+from airflow.providers.google.cloud.sensors.gcs import GCSObjectsWithPrefixExistenceSensor
 
 logger = logging.getLogger(__name__)
 

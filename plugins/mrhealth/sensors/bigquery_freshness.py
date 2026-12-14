@@ -10,8 +10,9 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from airflow.sensors.base import BaseSensorOperator
 from google.cloud import bigquery
+
+from airflow.sensors.base import BaseSensorOperator
 
 logger = logging.getLogger(__name__)
 

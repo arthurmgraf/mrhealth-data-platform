@@ -11,8 +11,9 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from airflow.models import BaseOperator
 from google.cloud import storage
+
+from airflow.models import BaseOperator
 
 logger = logging.getLogger(__name__)
 

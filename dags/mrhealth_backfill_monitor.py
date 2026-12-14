@@ -25,13 +25,13 @@ import logging
 from datetime import datetime, timedelta
 from typing import Any
 
-from airflow.operators.empty import EmptyOperator
-from airflow.operators.python import BranchPythonOperator, PythonOperator
 from google.cloud import bigquery
 from mrhealth.callbacks.alerts import on_task_failure
 from mrhealth.config.loader import get_project_id, load_config
 
 from airflow import DAG
+from airflow.operators.empty import EmptyOperator
+from airflow.operators.python import BranchPythonOperator, PythonOperator
 
 logger = logging.getLogger(__name__)
 

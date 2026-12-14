@@ -192,9 +192,9 @@ class TestSQLFileIntegrity:
         for sql_dir in sql_dirs:
             for sql_file in sql_dir.glob("*.sql"):
                 content = sql_file.read_text(encoding="utf-8")
-                assert "{PROJECT_ID}" in content, (
-                    f"{sql_file.name} missing {{PROJECT_ID}} placeholder"
-                )
+                assert (
+                    "{PROJECT_ID}" in content
+                ), f"{sql_file.name} missing {{PROJECT_ID}} placeholder"
 
     def test_no_hardcoded_project_ids_in_sql(self, project_root):
         """SQL files should not contain hardcoded project IDs."""
@@ -241,6 +241,6 @@ class TestConfigIntegrity:
 
         datasets = config["bigquery"]["datasets"]
         for layer, name in datasets.items():
-            assert name.startswith("mrhealth_"), (
-                f"Dataset {layer} = '{name}' should start with 'mrhealth_'"
-            )
+            assert name.startswith(
+                "mrhealth_"
+            ), f"Dataset {layer} = '{name}' should start with 'mrhealth_'"
