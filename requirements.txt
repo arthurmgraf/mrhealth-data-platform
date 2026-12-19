@@ -11,7 +11,7 @@ functions-framework==3.5.0
 
 # Data processing
 numpy==1.26.4
-pyarrow==14.0.2
+pyarrow==26.0.1
 
 # Configuration
 pyyaml==6.0.2
